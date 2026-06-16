@@ -1,0 +1,305 @@
+basePath: /
+definitions:
+  model.CreateSubscriptionRequest:
+    properties:
+      end_date:
+        example: 1764633599
+        type: integer
+      price:
+        example: 400
+        minimum: 0
+        type: integer
+      service_name:
+        example: Yandex Plus
+        type: string
+      start_date:
+        example: 1751328000
+        type: integer
+      user_id:
+        example: 60601fee-2bf1-4721-ae6f-7636e79a0cba
+        type: string
+    required:
+    - price
+    - service_name
+    - start_date
+    - user_id
+    type: object
+  model.Subscription:
+    properties:
+      created_at:
+        example: "2025-01-01T12:00:00Z"
+        type: string
+      end_date:
+        example: "2025-12-01T23:59:59Z"
+        type: string
+      id:
+        example: a0000000-0000-0000-0000-000000000001
+        type: string
+      price:
+        example: 400
+        type: integer
+      service_name:
+        example: Yandex Plus
+        type: string
+      start_date:
+        example: "2025-01-01T00:00:00Z"
+        type: string
+      updated_at:
+        example: "2025-01-01T12:00:00Z"
+        type: string
+      user_id:
+        example: b0000000-0000-0000-0000-000000000001
+        type: string
+    type: object
+  model.TotalCostResponse:
+    properties:
+      total_cost:
+        example: 3900
+        type: integer
+    type: object
+  model.UpdateSubscriptionRequest:
+    properties:
+      end_date:
+        example: 1764633599
+        type: integer
+      price:
+        example: 500
+        type: integer
+      service_name:
+        example: Yandex Plus
+        type: string
+      start_date:
+        example: 1751328000
+        type: integer
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: REST API for managing user subscriptions
+  title: Subscriptions Service API
+  version: "1.0"
+paths:
+  /api/v1/subscriptions:
+    get:
+      parameters:
+      - description: Filter by user ID (UUID)
+        example: b0000000-0000-0000-0000-000000000001
+        in: query
+        name: user_id
+        type: string
+      - description: Filter by service name
+        example: Netflix
+        in: query
+        name: service_name
+        type: string
+      - description: Limit (default 100)
+        example: 10
+        in: query
+        name: limit
+        type: integer
+      - description: Offset (default 0)
+        example: 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Subscription'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List subscriptions
+      tags:
+      - subscriptions
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Subscription data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.CreateSubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Subscription'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a subscription
+      tags:
+      - subscriptions
+  /api/v1/subscriptions/{id}:
+    delete:
+      parameters:
+      - description: Subscription ID (UUID)
+        example: a0000000-0000-0000-0000-000000000001
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete a subscription
+      tags:
+      - subscriptions
+    get:
+      parameters:
+      - description: Subscription ID (UUID)
+        example: a0000000-0000-0000-0000-000000000001
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Subscription'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get a subscription
+      tags:
+      - subscriptions
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Subscription ID (UUID)
+        example: a0000000-0000-0000-0000-000000000001
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Subscription data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.UpdateSubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Subscription'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update a subscription
+      tags:
+      - subscriptions
+  /api/v1/subscriptions/total-cost:
+    get:
+      parameters:
+      - description: Start date (Unix timestamp)
+        example: 1751328000
+        in: query
+        name: start_date
+        required: true
+        type: integer
+      - description: End date (Unix timestamp)
+        example: 1764633599
+        in: query
+        name: end_date
+        required: true
+        type: integer
+      - description: Filter by user ID (UUID)
+        example: b0000000-0000-0000-0000-000000000001
+        in: query
+        name: user_id
+        type: string
+      - description: Filter by service name
+        example: Netflix
+        in: query
+        name: service_name
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.TotalCostResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get total cost
+      tags:
+      - subscriptions
+swagger: "2.0"

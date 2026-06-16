@@ -1,0 +1,2 @@
+#!/usr/bin/env sh
+go run github.com/swaggo/swag/cmd/swag@latest init -g cmd/server/main.go -o docs
